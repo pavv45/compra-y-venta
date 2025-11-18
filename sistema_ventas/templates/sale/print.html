@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura {{ sale.invoice_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 20px;
+            background: #ffffff;
+        }
+
+        .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Header */
+        .invoice-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #000000;
+            margin-bottom: 30px;
+        }
+
+        .invoice-header h1 {
+            color: #000000;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .invoice-header p {
+            color: #333333;
+            font-size: 14px;
+        }
+
+        /* Info Section */
+        .info-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            color: #000000;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #cccccc;
+        }
+
+        .info-box p {
+            color: #333333;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+
+        .info-box strong {
+            color: #000000;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        thead {
+            background: #000000;
+        }
+
+        thead th {
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid #cccccc;
+            color: #333333;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Totals */
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .totals-box {
+            width: 300px;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .totals-box .row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 14px;
+            color: #333333;
+        }
+
+        .totals-box .row.total {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #000000;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000;
+        }
+
+        /* Footer */
+        .invoice-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #cccccc;
+            color: #666666;
+            font-size: 13px;
+        }
+
+        /* Buttons */
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-print {
+            background: #000000;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #333333;
+        }
+
+        .btn-close {
+            background: #666666;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #444444;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .invoice-container {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 20px;
+            }
+
+            .button-container {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <!-- Header -->
+        <div class="invoice-header">
+            <h1>{{ sale.get_voucher_type_display }}</h1>
+            <p>{{ sale.voucher_series }}-{{ sale.invoice_number }}</p>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <!-- Cliente -->
+            <div class="info-box">
+                <h3>Información del Cliente</h3>
+                <p>Nombre: {{ sale.customer.name }}</p>
+                <p>Cédula/RUC: {{ sale.customer.document }}</p>
+                {% if sale.customer.phone %}
+                <p>Teléfono: {{ sale.customer.phone }}</p>
+                {% endif %}
+                {% if sale.customer.address %}
+                <p>Dirección: {{ sale.customer.address }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Factura -->
+            <div class="info-box">
+                <h3>Detalles de la Factura</h3>
+                <p><strong>N° Factura:</strong> {{ sale.invoice_number }}</p>
+                <p><strong>Fecha:</strong> {{ sale.date|date:"d/m/Y H:i" }}</p>
+
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 50px;">#</th>
+                    <th>Producto</th>
+                    <th class="text-center" style="width: 100px;">Cantidad</th>
+                    <th class="text-right" style="width: 120px;">Precio Unit.</th>
+                    <th class="text-right" style="width: 120px;">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detail in sale.details.all %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td><strong>{{ detail.product.name }}</strong></td>
+                    <td class="text-center">{{ detail.quantity }}</td>
+                    <td class="text-right">${{ detail.price }}</td>
+                    <td class="text-right"><strong>${{ detail.subtotal }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals-section">
+            <div class="totals-box">
+                <div class="row">
+                    <span>Subtotal:</span>
+                    <span>${{ sale.subtotal }}</span>
+                </div>
+                <div class="row">
+                    <span>IVA (15%):</span>
+                    <span>${{ sale.iva }}</span>
+                </div>
+                <div class="row total">
+                    <span>TOTAL:</span>
+                    <span>${{ sale.total }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="invoice-footer">
+            <p><strong>¡Gracias por su compra!</strong></p>
+            <p>Sistema de Ventas © 2025</p>
+        </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="button-container">
+        <button class="btn btn-print" onclick="window.print()">
+            Imprimir Factura
+        </button>
+        <button class="btn btn-close" onclick="window.close()">
+            Cerrar
+        </button>
+    </div>
+</body>
+</html>

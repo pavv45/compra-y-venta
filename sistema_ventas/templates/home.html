@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Sistema de Ventas{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Fuente moderna y legible */
+    body {
+        font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    /* Sidebar siempre visible - CON sticky y scroll interno */
+    .sidebar {
+        height: auto;
+        max-height: calc(100vh - 150px);
+        position: sticky;
+        top: 20px;
+        overflow-y: auto;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px 18px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border: 1px solid #e0e0e0;
+        display: block;
+    }
+
+    /* Scrollbar personalizado para el sidebar */
+    .sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #10b981;
+        border-radius: 10px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+        background: #059669;
+    }
+
+    .sidebar h5 {
+        color: #2d3748;
+        border-bottom: 3px solid #10b981;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        user-select: none;
+    }
+
+    .sidebar h5 i.toggle-icon {
+        font-size: 0.9rem;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar h5.collapsed i.toggle-icon {
+        transform: rotate(-90deg);
+    }
+
+    /* Contenedor de items colapsable */
+    .sidebar-items {
+        overflow: hidden;
+        transition: max-height 0.4s ease, opacity 0.3s ease;
+        max-height: 1000px;
+        opacity: 1;
+    }
+
+    .sidebar-items.collapsed {
+        max-height: 0;
+        opacity: 0;
+    }
+
+    /* Items del sidebar - más compactos */
+    .sidebar-item {
+        padding: 10px 14px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+        background: #f8f9fa;
+        color: #2d3748;
+        position: relative;
+    }
+
+    .sidebar-item:hover {
+        background: #e8f5e9;
+        transform: translateX(5px);
+        border-left-color: #10b981;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+    }
+
+    .sidebar-item.active {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border-left-color: #047857;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .sidebar-item.active i {
+        color: white;
+    }
+
+    .sidebar-item i {
+        font-size: 1.3rem;
+        margin-bottom: 5px;
+        display: block;
+        color: inherit;
+    }
+
+    .sidebar-item:not(.active) i.text-primary { color: #3b82f6 !important; }
+    .sidebar-item:not(.active) i.text-success { color: #10b981 !important; }
+    .sidebar-item:not(.active) i.text-info { color: #06b6d4 !important; }
+    .sidebar-item:not(.active) i.text-warning { color: #f59e0b !important; }
+    .sidebar-item:not(.active) i.text-danger { color: #ef4444 !important; }
+    .sidebar-item:not(.active) i.text-secondary { color: #6b7280 !important; }
+
+    .sidebar-title {
+        font-weight: 600;
+        font-size: 0.88rem;
+        margin-bottom: 2px;
+        color: inherit;
+    }
+
+    .sidebar-description {
+        font-size: 0.72rem;
+        opacity: 0.85;
+        line-height: 1.2;
+    }
+
+    /* Área de contenido */
+    .content-area {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 32px;
+        min-height: 500px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border: 1px solid #e0e0e0;
+        display: block;
+    }
+
+    /* Loading */
+    .loading {
+        text-align: center;
+        padding: 50px;
+    }
+
+    .loading i {
+        font-size: 3rem;
+        color: #10b981;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .sidebar hr {
+        border-color: #e5e7eb;
+        margin: 10px 0;
+    }
+
+    /* Ajuste de columnas */
+    .sidebar-column {
+        transition: all 0.4s ease;
+    }
+
+    .content-column {
+        transition: all 0.4s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <h1><i class="fas fa-store"></i> Sistema de Compra y Venta</h1>
+        <p class="lead">Gestiona tu negocio de forma eficiente</p>
+    </div>
+</div>
+
+<!-- Vista con Sidebar -->
+<div class="row" id="sidebar-view">
+    <!-- Sidebar Izquierdo -->
+    <div class="col-md-4 col-lg-3 sidebar-column">
+        <div class="sidebar">
+            <h5 class="mb-3">
+                <span><i class="fas fa-th-large"></i> Módulos</span>
+                <i class="fas fa-chevron-down toggle-icon"></i>
+            </h5>
+
+            <div class="sidebar-items">
+                <!-- Categorías -->
+                <div class="sidebar-item" data-url="{% url 'core:category_list' %}" data-module="categorias">
+                    <i class="fas fa-tags text-primary"></i>
+                    <div class="sidebar-title">Categorías</div>
+                    <div class="sidebar-description">Administra las categorías</div>
+                </div>
+
+                <!-- Marcas -->
+                <div class="sidebar-item" data-url="{% url 'core:brand_list' %}" data-module="marcas">
+                    <i class="fas fa-copyright text-success"></i>
+                    <div class="sidebar-title">Marcas</div>
+                    <div class="sidebar-description">Administra las marcas</div>
+                </div>
+
+                <!-- Productos -->
+                <div class="sidebar-item" data-url="{% url 'core:product_list' %}" data-module="productos">
+                    <i class="fas fa-box text-info"></i>
+                    <div class="sidebar-title">Productos</div>
+                    <div class="sidebar-description">Inventario de productos</div>
+                </div>
+
+                <!-- Clientes -->
+                <div class="sidebar-item" data-url="{% url 'core:customer_list' %}" data-module="clientes">
+                    <i class="fas fa-users text-warning"></i>
+                    <div class="sidebar-title">Clientes</div>
+                    <div class="sidebar-description">Cartera de clientes</div>
+                </div>
+
+                <!-- Proveedores -->
+                <div class="sidebar-item" data-url="{% url 'core:supplier_list' %}" data-module="proveedores">
+                    <i class="fas fa-truck text-secondary"></i>
+                    <div class="sidebar-title">Proveedores</div>
+                    <div class="sidebar-description">Gestiona proveedores</div>
+                </div>
+
+                <hr class="my-2">
+
+                <!-- Compras -->
+                <div class="sidebar-item" data-url="{% url 'ventas:purchase_list' %}" data-module="compras">
+                    <i class="fas fa-shopping-cart text-danger"></i>
+                    <div class="sidebar-title">Compras</div>
+                    <div class="sidebar-description">Compras a proveedores</div>
+                </div>
+
+                <!-- Ventas -->
+                <div class="sidebar-item" data-url="{% url 'ventas:sale_list' %}" data-module="ventas">
+                    <i class="fas fa-cash-register text-success"></i>
+                    <div class="sidebar-title">Ventas</div>
+                    <div class="sidebar-description">Ventas a clientes</div>
+                </div>
+
+                <!-- Transferencias -->
+                <div class="sidebar-item" data-url="{% url 'ventas:transfer_list' %}" data-module="transferencias">
+                    <i class="fas fa-exchange-alt text-primary"></i>
+                    <div class="sidebar-title">Transferencias</div>
+                    <div class="sidebar-description">Transferencias de stock</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área de Contenido Derecho -->
+    <div class="col-md-8 col-lg-9 content-column">
+        <div class="content-area" id="content-area">
+            <div class="text-center py-5">
+                <i class="fas fa-hand-pointer fa-3x text-success mb-3"></i>
+                <h4 class="text-muted">Selecciona un módulo del menú lateral</h4>
+                <p class="text-muted">Elige una opción para comenzar a gestionar tu negocio</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Toggle del menú desplegable
+    $('.sidebar h5').click(function() {
+        $(this).toggleClass('collapsed');
+        $('.sidebar-items').toggleClass('collapsed');
+    });
+
+    // Click en items del sidebar
+    $('.sidebar-item').click(function() {
+        var url = $(this).data('url');
+        var module = $(this).data('module');
+
+        // Remover clase active de todos los items
+        $('.sidebar-item').removeClass('active');
+
+        // Agregar clase active al item clickeado
+        $(this).addClass('active');
+
+        // Mostrar loading
+        $('#content-area').html(`
+            <div class="loading">
+                <i class="fas fa-spinner text-primary"></i>
+                <p class="mt-3 text-muted">Cargando ${module}...</p>
+            </div>
+        `);
+
+        // Cargar contenido via AJAX
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function(response) {
+                var parser = new DOMParser();
+                var doc = parser.parseFromString(response, 'text/html');
+                var content = $(doc).find('.container').html();
+
+                if (!content) {
+                    content = response;
+                }
+
+                $('#content-area').html(content);
+            },
+            error: function(xhr, status, error) {
+                $('#content-area').html(`
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Error al cargar el contenido</strong>
+                        <p>Por favor, intenta nuevamente.</p>
+                    </div>
+                `);
+                console.error('Error:', error);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

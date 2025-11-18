@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .voucher-box {
+        background-color: #fff9e6;
+        border: 2px solid #ffc107;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+    }
+    .voucher-box h5 {
+        margin-bottom: 15px;
+        color: #856404;
+    }
+    .qty-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        justify-content: center;
+    }
+    .qty-controls button {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+    }
+    .qty-controls input {
+        width: 60px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h3><i class="fas fa-cash-register"></i> {{ title }}</h3>
+    </div>
+    <div class="card-body">
+        <form id="frmSale">
+            {% csrf_token %}
+
+            <!-- FILA 1: Cliente y Comprobante -->
+            <div class="row">
+                <!-- Columna Izquierda: Cliente -->
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label for="{{ form.customer.id_for_label }}" class="form-label">Cliente: <span class="text-danger">*</span></label>
+                        {{ form.customer }}
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Comprobante -->
+                <div class="col-md-4">
+                    <div class="voucher-box">
+                        <h5>COMPROBANTE DE PAGO</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tipo:</label>
+                            {{ form.voucher_type }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="form-label">Serie:</label>
+                                {{ form.voucher_series }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">N° Comprobante:</label>
+                                {{ form.invoice_number }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- FILA 2: Agregar Productos -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <strong>Agregar Productos</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Categoría -->
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Categoría:</label>
+                            <select id="category" class="form-select">
+                                <option value="">Seleccione una categoría</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Producto (se llena dinámicamente) -->
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Producto:</label>
+                            <select id="product" class="form-select">
+                                <option value="">Seleccione una categoría primero</option>
+                            </select>
+                        </div>
+
+                        <!-- Precio (BLOQUEADO) -->
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Precio Venta S/.:</label>
+                            <input type="number" id="price" class="form-control" readonly style="background-color: #e9ecef;">
+                        </div>
+
+                        <!-- Stock (BLOQUEADO) -->
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Stock:</label>
+                            <input type="number" id="stock" class="form-control" readonly style="background-color: #e9ecef;">
+                        </div>
+
+                        <!-- Botón agregar -->
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-success w-100" onclick="addProduct()">
+                                <i class="fas fa-cart-plus"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA DE PRODUCTOS -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 50px;">Item</th>
+                            <th>Producto</th>
+                            <th style="width: 120px;">P. Venta</th>
+                            <th style="width: 150px;">Cantidad</th>
+                            <th style="width: 100px;">I.V.A</th>
+                            <th style="width: 120px;">Importe</th>
+                            <th style="width: 100px;">Opciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblProducts">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No hay productos agregados</td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="table-secondary">
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>SUBTOTAL</strong></td>
+                            <td><strong>S/. <span id="subtotal">0.00</span></strong></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>I.V.A (15%)</strong></td>
+                            <td><strong>S/. <span id="iva">0.00</span></strong></td>
+                            <td></td>
+                        </tr>
+                        <tr class="table-warning">
+                            <td colspan="5" class="text-end"><strong>TOTAL</strong></td>
+                            <td><strong>S/. <span id="total">0.00</span></strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="mt-3 text-end">
+                <button type="button" class="btn btn-success btn-lg" onclick="saveSale()">
+                    <i class="fas fa-save"></i> Guardar Venta
+                </button>
+                <a href="{% url 'ventas:sale_list' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/transaction-manager.js' %}"></script>
+<script src="{% static 'js/sale.js' %}"></script>
+{% endblock %}
